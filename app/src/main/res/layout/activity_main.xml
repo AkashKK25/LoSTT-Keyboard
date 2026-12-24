@@ -7,56 +7,108 @@
     android:background="@color/kb_background"
     android:fillViewport="true">
 
+    <!-- Focusable so the test box does not grab focus and open the keyboard on launch. -->
     <LinearLayout
-        android:id="@+id/scrollContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
         android:orientation="vertical"
         android:padding="12dp">
 
+        <!-- Centred with the big icon until first set up, then just the title. -->
         <LinearLayout
+            android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:paddingStart="4dp">
+            android:orientation="vertical"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp">
 
             <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:id="@+id/ivLogo"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="12dp"
                 android:importantForAccessibility="no"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@mipmap/ic_launcher"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/kb_text_primary"
+                android:textSize="22sp"
+                android:text="@string/app_name"
+                android:textStyle="bold"
+                android:accessibilityHeading="true" />
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical">
+
+                <View
+                    android:id="@+id/dotStatus"
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_status_dot" />
 
                 <TextView
-                    android:layout_width="match_parent"
+                    android:id="@+id/tvSetupStatus"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/app_name"
-                    android:textColor="@color/kb_text_primary"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/setup_subtitle"
                     android:textColor="@color/app_text_secondary"
                     android:textSize="13sp" />
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/testBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_test_box"
+            android:gravity="center_vertical"
+            android:minHeight="52dp">
+
+            <EditText
+                android:id="@+id/etTestInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/test_box_hint"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLines="4"
+                android:padding="14dp"
+                android:textColor="@color/kb_text_primary"
+                android:textColorHint="@color/app_text_secondary"
+                android:textSize="14sp" />
+
+            <ImageButton
+                android:id="@+id/btnSwitchKeyboard"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/switch_keyboard"
+                android:scaleType="center"
+                android:src="@drawable/ic_keyboard"
+                app:tint="@color/app_link" />
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardCrashLog"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:visibility="gone"
             app:cardBackgroundColor="@color/kb_surface"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
@@ -69,9 +121,9 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/crash_title"
                     android:textColor="@color/kb_recording"
                     android:textSize="15sp"
+                    android:text="@string/crash_title"
                     android:textStyle="bold" />
                 <TextView
                     android:id="@+id/tvCrashLog"
@@ -81,23 +133,22 @@
                     android:textSize="11sp"
                     android:fontFamily="monospace"
                     android:textIsSelectable="true" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnClearCrashLog"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/btn_dismiss" />
-
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnClearCrashLog"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/btn_dismiss" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardDiag"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:visibility="gone"
             app:cardBackgroundColor="@color/kb_surface"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
@@ -110,9 +161,9 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/diag_title"
                     android:textColor="@color/kb_recording"
                     android:textSize="15sp"
+                    android:text="@string/diag_title"
                     android:textStyle="bold" />
                 <TextView
                     android:id="@+id/tvDiag"
@@ -122,8 +173,7 @@
                     android:textSize="13sp" />
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnDiagRetry"
@@ -139,32 +189,49 @@
                         android:layout_height="wrap_content"
                         android:text="@string/btn_dismiss" />
                 </LinearLayout>
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:id="@+id/sectionSetup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:textColor="@color/app_text_secondary"
+                android:textSize="13sp"
+                android:text="@string/section_get_started"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:textStyle="bold" />
+        </LinearLayout>
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardSetup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             app:cardBackgroundColor="@color/kb_surface"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp">
+                android:orientation="vertical">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:orientation="horizontal">
+                    android:minHeight="56dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="12dp">
 
                     <TextView
                         android:id="@+id/markMic"
@@ -173,32 +240,37 @@
                         android:background="@drawable/bg_status_dot"
                         android:gravity="center"
                         android:textColor="#FFFFFF"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/labelMic"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:text="@string/step_mic"
                         android:textColor="@color/kb_text_primary"
-                        android:textSize="15sp" />
+                        android:textSize="15sp"
+                        android:text="@string/step_mic"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnMicStep"
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/btn_allow"
-                        android:textColor="@color/app_link" />
+                        android:text="@string/btn_allow" />
                 </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/app_line" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:orientation="horizontal">
+                    android:minHeight="56dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="12dp">
 
                     <TextView
                         android:id="@+id/markEnable"
@@ -207,32 +279,37 @@
                         android:background="@drawable/bg_status_dot"
                         android:gravity="center"
                         android:textColor="#FFFFFF"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/labelEnable"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:text="@string/step_enable"
                         android:textColor="@color/kb_text_primary"
-                        android:textSize="15sp" />
+                        android:textSize="15sp"
+                        android:text="@string/step_enable"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnEnableStep"
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/btn_turn_on"
-                        android:textColor="@color/app_link" />
+                        android:text="@string/btn_turn_on" />
                 </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/app_line" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:orientation="horizontal">
+                    android:minHeight="56dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="12dp">
 
                     <TextView
                         android:id="@+id/markChoose"
@@ -241,193 +318,167 @@
                         android:background="@drawable/bg_status_dot"
                         android:gravity="center"
                         android:textColor="#FFFFFF"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/labelChoose"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:text="@string/step_choose"
                         android:textColor="@color/kb_text_primary"
-                        android:textSize="15sp" />
+                        android:textSize="15sp"
+                        android:text="@string/step_choose"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnChooseStep"
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/btn_choose"
-                        android:textColor="@color/app_link" />
+                        android:text="@string/btn_choose" />
                 </LinearLayout>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardReady"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:visibility="gone"
-            app:cardBackgroundColor="@color/kb_surface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="48dp">
-
-                    <TextView
-                        android:id="@+id/tvReady"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:textColor="@color/kb_text_primary"
-                        android:textSize="15sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnSwitchKeyboard"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/btn_switch_keyboard"
-                        android:textColor="@color/app_link" />
-                </LinearLayout>
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
             android:paddingStart="4dp"
-            android:paddingEnd="4dp">
+            android:paddingTop="18dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="8dp">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:textColor="@color/app_text_secondary"
+                android:textSize="13sp"
+                android:text="@string/section_model"
                 android:layout_weight="1"
                 android:accessibilityHeading="true"
-                android:text="@string/section_model"
-                android:textColor="@color/app_text_secondary"
-                android:textSize="14sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/tvFreeSpace"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/app_text_secondary"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
-
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardModels"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             app:cardBackgroundColor="@color/kb_surface"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:id="@+id/llModels"
-                android:paddingStart="14dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="6dp"
-                android:paddingBottom="4dp">
+                android:orientation="vertical">
 
+                <LinearLayout
+                    android:id="@+id/llModels"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/app_line" />
+                <LinearLayout
+                    android:id="@+id/rowImport"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="50dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="14dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_folder"
+                        app:tint="@color/app_link" />
+
+                    <TextView
+                        android:id="@+id/tvImport"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/app_link"
+                        android:textSize="14sp"
+                        android:text="@string/btn_import"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/progressImport"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:progressTint="@color/app_link"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvImportStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/app_text_secondary"
+                    android:textSize="12sp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="12dp"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:paddingStart="4dp">
-
-            <TextView
-                android:id="@+id/tvImportStatus"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textColor="@color/app_text_secondary"
-                android:textSize="13sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnImportModel"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/btn_import"
-                android:textColor="@color/app_link" />
-        </LinearLayout>
-
-        <ProgressBar
-            android:id="@+id/progressImport"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:progressTint="@color/kb_accent"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
             android:paddingStart="4dp"
-            android:paddingEnd="4dp">
+            android:paddingTop="18dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="8dp">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:textColor="@color/app_text_secondary"
+                android:textSize="13sp"
+                android:text="@string/section_keyboard"
                 android:layout_weight="1"
                 android:accessibilityHeading="true"
-                android:text="@string/section_keyboard"
-                android:textColor="@color/app_text_secondary"
-                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardOptions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             app:cardBackgroundColor="@color/kb_surface"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp">
+                android:orientation="vertical">
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/swNumberRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="52dp"
+                    android:minHeight="54dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="14dp"
                     android:text="@string/opt_number_row"
                     android:textColor="@color/kb_text_primary"
                     android:textSize="15sp" />
@@ -440,61 +491,55 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="56dp">
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="14dp">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/opt_emoji"
                         android:textColor="@color/kb_text_primary"
-                        android:textSize="15sp" />
+                        android:textSize="15sp"
+                        android:text="@string/opt_emoji" />
 
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/toggleEmoji"
-                        android:layout_width="wrap_content"
+                    <RadioGroup
+                        android:id="@+id/rgEmoji"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_segment_track"
+                        android:orientation="horizontal"
+                        android:padding="3dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnEmojiCompact"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/opt_emoji_compact"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnEmojiFull"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/opt_emoji_full"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp" />
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                        <RadioButton
+                            android:id="@+id/rbEmojiCompact"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_segment"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:minHeight="40dp"
+                            android:text="@string/opt_emoji_compact"
+                            android:textColor="@color/segment_text"
+                            android:textSize="13sp" />
+                        <RadioButton
+                            android:id="@+id/rbEmojiFull"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_segment"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:minHeight="40dp"
+                            android:text="@string/opt_emoji_full"
+                            android:textColor="@color/segment_text"
+                            android:textSize="13sp" />
+                    </RadioGroup>
                 </LinearLayout>
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
-        <EditText
-            android:id="@+id/etTestInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_test_box"
-            android:gravity="top|start"
-            android:hint="@string/test_box_hint"
-            android:importantForAutofill="no"
-            android:inputType="textMultiLine|textCapSentences"
-            android:minHeight="56dp"
-            android:padding="16dp"
-            android:textColor="@color/kb_text_primary"
-            android:textColorHint="@color/app_text_secondary"
-            android:textSize="14sp" />
     </LinearLayout>
 </ScrollView>

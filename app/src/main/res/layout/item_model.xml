@@ -3,72 +3,72 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:background="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="54dp"
+    android:paddingStart="16dp"
+    android:paddingTop="3dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="3dp">
+
+    <View
+        android:id="@+id/radio"
+        android:layout_width="20dp"
+        android:layout_height="20dp" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="48dp">
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/tvModelName"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:textColor="@color/kb_text_primary"
+            android:textSize="15sp" />
 
-            <TextView
-                android:id="@+id/tvModelName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/kb_text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvModelInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/app_text_secondary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnModelAction"
-            android:layout_width="wrap_content"
+        <TextView
+            android:id="@+id/tvModelInfo"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp" />
+            android:textColor="@color/app_text_secondary"
+            android:textSize="12sp" />
 
-        <!-- Kept (invisible) when there is nothing to delete, so the buttons line up. -->
-        <ImageButton
-            android:id="@+id/btnModelDelete"
-            android:layout_width="40dp"
-            android:layout_height="48dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:scaleType="center"
-            android:src="@drawable/ic_delete"
-            app:tint="@color/app_text_secondary" />
+        <ProgressBar
+            android:id="@+id/progressModel"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:progressTint="@color/app_link"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <ProgressBar
-        android:id="@+id/progressModel"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:progressTint="@color/kb_accent"
-        android:visibility="gone" />
-
     <TextView
-        android:id="@+id/tvModelNote"
-        android:layout_width="match_parent"
+        android:id="@+id/tvModelSize"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="@color/app_text_secondary"
-        android:textSize="12sp"
-        android:visibility="gone" />
+        android:textSize="12sp" />
+
+    <ImageButton
+        android:id="@+id/btnModelAction"
+        android:layout_width="44dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:scaleType="center"
+        android:src="@drawable/ic_download"
+        app:tint="@color/app_link" />
+
+    <ImageButton
+        android:id="@+id/btnModelDelete"
+        android:layout_width="44dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:scaleType="center"
+        android:src="@drawable/ic_delete"
+        app:tint="@color/app_text_secondary" />
 </LinearLayout>

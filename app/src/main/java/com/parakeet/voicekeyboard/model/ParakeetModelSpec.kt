@@ -47,7 +47,7 @@ enum class ParakeetModelSpec(
         familyName = "Parakeet",
         variant = "110M",
         rowName = "110M",
-        info = "English · fast",
+        info = "Fast",
     ),
     PARAKEET_TDT_V2(
         id = "parakeet-tdt-0.6b-v2-int8",
@@ -65,7 +65,7 @@ enum class ParakeetModelSpec(
         familyName = "Parakeet",
         variant = "v2",
         rowName = "v2 · 0.6B",
-        info = "English · most accurate · needs more RAM",
+        info = "Most accurate · needs more RAM",
     ),
     PARAKEET_TDT_V3(
         id = "parakeet-tdt-0.6b-v3-int8",
@@ -102,7 +102,7 @@ enum class ParakeetModelSpec(
         familyName = "Moonshine",
         variant = "Tiny",
         rowName = "Tiny",
-        info = "English · very fast",
+        info = "Very fast",
     ),
     MOONSHINE_BASE_EN(
         id = "moonshine-base-en-int8",
@@ -121,7 +121,7 @@ enum class ParakeetModelSpec(
         familyName = "Moonshine",
         variant = "Base",
         rowName = "Base",
-        info = "English · fast",
+        info = "Fast",
     ),
     WHISPER_TINY_EN(
         id = "whisper-tiny-en-int8",
@@ -138,7 +138,7 @@ enum class ParakeetModelSpec(
         familyName = "Whisper",
         variant = "Tiny",
         rowName = "Tiny",
-        info = "English · basic",
+        info = "Basic",
     ),
     WHISPER_BASE_EN(
         id = "whisper-base-en-int8",
@@ -155,7 +155,7 @@ enum class ParakeetModelSpec(
         familyName = "Whisper",
         variant = "Base",
         rowName = "Base",
-        info = "English · balanced",
+        info = "Balanced",
     );
 
     /** For example "Whisper (Base)". */

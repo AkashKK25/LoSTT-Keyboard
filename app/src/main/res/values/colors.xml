@@ -22,4 +22,5 @@
     <color name="app_step_todo">#64748B</color>
     <color name="app_line">#24304A</color>
     <color name="app_error">#FCA5A5</color>
+    <color name="app_outline">#2C3A58</color>
 </resources>

@@ -15,14 +15,17 @@ import android.os.Looper
 import android.os.StatFs
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,7 +34,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -53,16 +55,27 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
     private class ModelRow(
+        val root: View,
+        val radio: View,
         val info: TextView,
-        val action: MaterialButton,
+        val size: TextView,
+        val action: ImageButton,
         val delete: ImageButton,
         val progress: ProgressBar,
+    )
+
+    /** A collapsible group of one engine's models. */
+    private class Family(
+        val name: String,
+        val header: View,
         val note: TextView,
+        val chevron: ImageView,
+        val list: LinearLayout,
+        val specs: List<ParakeetModelSpec>,
     )
 
     private lateinit var modelManager: ModelManager
@@ -76,11 +89,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnDiagDismiss: MaterialButton
     private lateinit var llModels: LinearLayout
     private lateinit var tvFreeSpace: TextView
+    private lateinit var rowImport: View
+    private lateinit var tvImport: TextView
     private lateinit var tvImportStatus: TextView
     private lateinit var progressImport: ProgressBar
-    private lateinit var btnImportModel: MaterialButton
 
     private val rows = LinkedHashMap<ParakeetModelSpec, ModelRow>()
+    private val families = ArrayList<Family>()
+
+    /** Names of the model families that are open. */
+    private val expanded = LinkedHashSet<String>()
     private val handler = Handler(Looper.getMainLooper())
     private val refreshSetupLater = Runnable { refreshSetupUi() }
 
@@ -140,9 +158,17 @@ class MainActivity : AppCompatActivity() {
         btnDiagDismiss = findViewById(R.id.btnDiagDismiss)
         llModels = findViewById(R.id.llModels)
         tvFreeSpace = findViewById(R.id.tvFreeSpace)
+        rowImport = findViewById(R.id.rowImport)
+        tvImport = findViewById(R.id.tvImport)
         tvImportStatus = findViewById(R.id.tvImportStatus)
         progressImport = findViewById(R.id.progressImport)
-        btnImportModel = findViewById(R.id.btnImportModel)
+
+        val saved = savedInstanceState?.getStringArrayList(STATE_EXPANDED)
+        if (saved != null) {
+            expanded.addAll(saved)
+        } else {
+            expanded.add(modelManager.getSelectedModel().familyName)
+        }
 
         keepClearOfSystemBars()
 
@@ -158,6 +184,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             refreshDiagnosticsUi()
+            refreshSetupUi()
         }
         btnDiagDismiss.setOnClickListener {
             // Hides the "last stopped" note only; a model that crashed on load stays flagged until Retry.
@@ -177,11 +204,11 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
         }
         findViewById<MaterialButton>(R.id.btnChooseStep).setOnClickListener { showKeyboardPicker() }
-        findViewById<MaterialButton>(R.id.btnSwitchKeyboard).setOnClickListener { showKeyboardPicker() }
+        findViewById<ImageButton>(R.id.btnSwitchKeyboard).setOnClickListener { showKeyboardPicker() }
 
         buildModelRows()
 
-        btnImportModel.setOnClickListener {
+        rowImport.setOnClickListener {
             if (DownloadStateHolder.current.isBusy) {
                 ModelDownloadService.cancel(applicationContext)
             } else {
@@ -198,6 +225,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         pendingDownloadId?.let { outState.putString(STATE_PENDING_DOWNLOAD, it) }
+        outState.putStringArrayList(STATE_EXPANDED, ArrayList(expanded))
     }
 
     override fun onStart() {
@@ -246,17 +274,12 @@ class MainActivity : AppCompatActivity() {
     /** Android 15 draws apps behind the system bars and the keyboard; pad the page clear of them. */
     private fun keepClearOfSystemBars() {
         val scroll = findViewById<ScrollView>(R.id.scrollRoot)
-        val content = findViewById<View>(R.id.scrollContent)
-        val testBox = findViewById<EditText>(R.id.etTestInput)
         ViewCompat.setOnApplyWindowInsetsListener(scroll) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
             )
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
-            if (ime.bottom > 0 && testBox.hasFocus()) {
-                view.post { scroll.smoothScrollTo(0, content.height) }
-            }
             insets
         }
     }
@@ -289,30 +312,61 @@ class MainActivity : AppCompatActivity() {
             PackageManager.PERMISSION_GRANTED
         val enabled = inputMethodManager().enabledInputMethodList.any { it.packageName == packageName }
         val chosen = enabled && isKeyboardChosen()
+        val ready = mic && chosen
+        if (ready && !prefs.getBoolean(KEY_SETUP_DONE, false)) {
+            prefs.edit().putBoolean(KEY_SETUP_DONE, true).apply()
+        }
 
-        setStep(
-            R.id.markMic, R.id.labelMic, R.id.btnMicStep, "1", mic,
-            R.string.step_mic, R.string.step_mic_done, !mic,
-        )
+        // The big icon is for the welcome screen only: until setup has been completed once.
+        val welcome = !prefs.getBoolean(KEY_SETUP_DONE, false)
+        val header = findViewById<LinearLayout>(R.id.header)
+        header.gravity = if (welcome) Gravity.CENTER_HORIZONTAL else Gravity.START
+        findViewById<View>(R.id.ivLogo).visibility = if (welcome) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.testBox).visibility = if (welcome) View.GONE else View.VISIBLE
+
+        refreshStatusLine(ready, listOf(mic, enabled, chosen).count { it })
+
+        findViewById<View>(R.id.sectionSetup).visibility = if (ready) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.cardSetup).visibility = if (ready) View.GONE else View.VISIBLE
+
         findViewById<MaterialButton>(R.id.btnMicStep)
             .setText(if (micBlocked) R.string.btn_app_settings else R.string.btn_allow)
+        // The first thing left to do gets the filled button.
+        val next = when {
+            !mic -> 0
+            !enabled -> 1
+            else -> 2
+        }
+        setStep(
+            R.id.markMic, R.id.labelMic, R.id.btnMicStep, "1", mic,
+            R.string.step_mic, R.string.step_mic_done, !mic, next == 0,
+        )
         setStep(
             R.id.markEnable, R.id.labelEnable, R.id.btnEnableStep, "2", enabled,
-            R.string.step_enable, R.string.step_enable_done, !enabled,
+            R.string.step_enable, R.string.step_enable_done, !enabled, next == 1,
         )
         setStep(
             R.id.markChoose, R.id.labelChoose, R.id.btnChooseStep, "3", chosen,
-            R.string.step_choose, R.string.step_choose_done, enabled && !chosen,
+            R.string.step_choose, R.string.step_choose_done, enabled && !chosen, next == 2,
         )
+    }
 
-        val ready = mic && chosen
-        findViewById<View>(R.id.cardSetup).visibility = if (ready) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.cardReady).visibility = if (ready) View.VISIBLE else View.GONE
-        if (ready) {
-            findViewById<TextView>(R.id.tvReady).setText(
-                if (modelManager.isModelInstalled()) R.string.ready_title else R.string.ready_no_model,
-            )
+    /** The line under the title: what is still missing, or which model is ready. */
+    private fun refreshStatusLine(ready: Boolean, stepsDone: Int) {
+        val spec = modelManager.getSelectedModel()
+        var good = false
+        val text = when {
+            !ready -> getString(R.string.setup_progress, stepsDone)
+            !modelManager.isModelInstalled(spec) -> getString(R.string.setup_need_model)
+            modelManager.hadFailedLoad(spec) -> getString(R.string.setup_load_failed)
+            else -> {
+                good = true
+                getString(R.string.setup_ready, spec.statusName)
+            }
         }
+        findViewById<TextView>(R.id.tvSetupStatus).text = text
+        findViewById<View>(R.id.dotStatus).backgroundTintList =
+            color(if (good) R.color.status_ready else R.color.status_busy)
     }
 
     private fun setStep(
@@ -324,13 +378,27 @@ class MainActivity : AppCompatActivity() {
         todoText: Int,
         doneText: Int,
         showButton: Boolean,
+        isNext: Boolean,
     ) {
         val mark = findViewById<TextView>(markId)
         mark.text = if (done) "✓" else number
-        mark.backgroundTintList =
-            color(if (done) R.color.kb_accent_dark else R.color.app_step_todo)
-        findViewById<TextView>(labelId).setText(if (done) doneText else todoText)
-        findViewById<View>(buttonId).visibility = if (showButton) View.VISIBLE else View.GONE
+        mark.backgroundTintList = color(
+            when {
+                done -> R.color.kb_accent_dark
+                isNext -> R.color.app_tonal
+                else -> R.color.app_outline
+            },
+        )
+        val label = findViewById<TextView>(labelId)
+        label.setText(if (done) doneText else todoText)
+        label.setTextColor(
+            color(if (isNext && !done) R.color.kb_text_primary else R.color.app_text_secondary),
+        )
+        val button = findViewById<MaterialButton>(buttonId)
+        button.visibility = if (showButton) View.VISIBLE else View.GONE
+        button.backgroundTintList =
+            if (isNext) color(R.color.kb_accent_dark) else ColorStateList.valueOf(0)
+        button.setTextColor(color(if (isNext) R.color.kb_on_accent else R.color.app_link))
     }
 
     private fun bindKeyboardOptions() {
@@ -340,10 +408,10 @@ class MainActivity : AppCompatActivity() {
         numberRow.isChecked = options.numberRow
         numberRow.setOnCheckedChangeListener { _, checked -> options.numberRow = checked }
 
-        val emoji = findViewById<MaterialButtonToggleGroup>(R.id.toggleEmoji)
-        emoji.check(if (options.fullEmojiPicker) R.id.btnEmojiFull else R.id.btnEmojiCompact)
-        emoji.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (isChecked) options.fullEmojiPicker = checkedId == R.id.btnEmojiFull
+        val emoji = findViewById<RadioGroup>(R.id.rgEmoji)
+        emoji.check(if (options.fullEmojiPicker) R.id.rbEmojiFull else R.id.rbEmojiCompact)
+        emoji.setOnCheckedChangeListener { _, checkedId ->
+            options.fullEmojiPicker = checkedId == R.id.rbEmojiFull
         }
     }
 
@@ -356,52 +424,90 @@ class MainActivity : AppCompatActivity() {
     // Model list
 
     private fun buildModelRows() {
-        llModels.removeAllViews()
+        val list = findViewById<LinearLayout>(R.id.llModels)
+        list.removeAllViews()
         rows.clear()
-        var family = ""
-        for (spec in ParakeetModelSpec.entries) {
-            if (spec.familyName != family) {
-                family = spec.familyName
-                val header = TextView(this)
-                header.text = family.uppercase(Locale.US)
-                header.textSize = 12f
-                header.setTypeface(header.typeface, android.graphics.Typeface.BOLD)
-                header.setTextColor(ContextCompat.getColor(this, R.color.app_link))
-                header.setPadding(0, dp(8), 0, 0)
-                llModels.addView(header)
-            } else {
-                val line = View(this)
-                line.setBackgroundColor(ContextCompat.getColor(this, R.color.app_line))
-                llModels.addView(line, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
-            }
+        families.clear()
+        for ((name, specs) in ParakeetModelSpec.entries.groupBy { it.familyName }) {
+            if (families.isNotEmpty()) list.addView(divider(), dividerParams())
 
-            val view = layoutInflater.inflate(R.layout.item_model, llModels, false)
-            view.findViewById<TextView>(R.id.tvModelName).text = spec.rowName
-            val row = ModelRow(
-                info = view.findViewById(R.id.tvModelInfo),
-                action = view.findViewById(R.id.btnModelAction),
-                delete = view.findViewById(R.id.btnModelDelete),
-                progress = view.findViewById(R.id.progressModel),
-                note = view.findViewById(R.id.tvModelNote),
+            val header = layoutInflater.inflate(R.layout.item_family, list, false)
+            header.findViewById<TextView>(R.id.tvFamilyName).text = name
+            val group = LinearLayout(this)
+            group.orientation = LinearLayout.VERTICAL
+            val family = Family(
+                name = name,
+                header = header,
+                note = header.findViewById(R.id.tvFamilyNote),
+                chevron = header.findViewById(R.id.ivChevron),
+                list = group,
+                specs = specs,
             )
-            row.action.setOnClickListener { onModelAction(spec) }
-            row.delete.contentDescription = getString(R.string.delete_model, spec.statusName)
-            row.delete.setOnClickListener { confirmDelete(spec) }
+            header.setOnClickListener {
+                if (!expanded.remove(name)) expanded.add(name)
+                applyExpanded(family)
+            }
+            list.addView(header)
 
-            llModels.addView(view)
-            rows[spec] = row
+            for (spec in specs) {
+                group.addView(divider(), dividerParams())
+                val view = layoutInflater.inflate(R.layout.item_model, group, false)
+                view.findViewById<TextView>(R.id.tvModelName).text = spec.rowName
+                val row = ModelRow(
+                    root = view,
+                    radio = view.findViewById(R.id.radio),
+                    info = view.findViewById(R.id.tvModelInfo),
+                    size = view.findViewById(R.id.tvModelSize),
+                    action = view.findViewById(R.id.btnModelAction),
+                    delete = view.findViewById(R.id.btnModelDelete),
+                    progress = view.findViewById(R.id.progressModel),
+                )
+                row.root.setOnClickListener { useModel(spec) }
+                row.action.setOnClickListener { onModelAction(spec) }
+                row.delete.contentDescription = getString(R.string.delete_model, spec.statusName)
+                row.delete.setOnClickListener { confirmDelete(spec) }
+                group.addView(view)
+                rows[spec] = row
+            }
+            list.addView(group)
+            families.add(family)
+            applyExpanded(family)
         }
     }
 
-    /** The row's one button: Download, Resume, Use or Cancel, depending on what it shows. */
+    private fun divider(): View {
+        val line = View(this)
+        line.setBackgroundColor(ContextCompat.getColor(this, R.color.app_line))
+        return line
+    }
+
+    private fun dividerParams(): ViewGroup.LayoutParams =
+        ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
+
+    private fun applyExpanded(family: Family) {
+        val open = family.name in expanded
+        family.list.visibility = if (open) View.VISIBLE else View.GONE
+        family.chevron.rotation = if (open) 180f else 0f
+        if (Build.VERSION.SDK_INT >= 30) {
+            family.header.stateDescription =
+                getString(if (open) R.string.state_expanded else R.string.state_collapsed)
+        }
+    }
+
+    /** Tapping a downloaded model makes it the one in use. */
+    private fun useModel(spec: ParakeetModelSpec) {
+        val state = DownloadStateHolder.current
+        if (state.isBusy || !modelManager.isModelInstalled(spec)) return
+        modelManager.setSelectedModel(spec)
+        renderAll(state)
+    }
+
+    /** The download button, which turns into Cancel while its model is downloading. */
     private fun onModelAction(spec: ParakeetModelSpec) {
         val state = DownloadStateHolder.current
         if (state.isBusy) {
             if (state.modelId == spec.id) ModelDownloadService.cancel(applicationContext)
-        } else if (modelManager.isModelInstalled(spec)) {
-            modelManager.setSelectedModel(spec)
-            renderAll(state)
-        } else {
+        } else if (!modelManager.isModelInstalled(spec)) {
             requestDownload(spec)
         }
     }
@@ -424,12 +530,22 @@ class MainActivity : AppCompatActivity() {
             // Progress ticks: only touch what moves.
             val spec = ParakeetModelSpec.entries.firstOrNull { it.id == state.modelId }
             val row = spec?.let { rows[it] }
-            if (row != null) showProgress(state, row.progress, row.note) else renderImport(state)
+            if (row != null) showProgress(state, row.progress, row.info) else renderImport(state)
         }
     }
 
     /** Full redraw (touches the disk to see what is installed). */
     private fun renderAll(state: DownloadState) {
+        // Open the family of a model that has just started, finished or failed, so it is seen.
+        if ((state.phase != lastPhase || state.modelId != lastModelId) &&
+            (state.isBusy || state.phase == Phase.ERROR || state.phase == Phase.DONE)
+        ) {
+            val spec = ParakeetModelSpec.entries.firstOrNull { it.id == state.modelId }
+            if (spec != null) {
+                expanded.add(spec.familyName)
+                families.forEach { applyExpanded(it) }
+            }
+        }
         lastPhase = state.phase
         lastModelId = state.modelId
         renderRows(state)
@@ -441,60 +557,69 @@ class MainActivity : AppCompatActivity() {
     private fun renderRows(state: DownloadState) {
         val busy = state.isBusy
         val selected = modelManager.getSelectedModel()
+        val installedSpecs = rows.keys.filter { modelManager.isModelInstalled(it) }.toSet()
+
+        for (family in families) {
+            family.note.text = if (busy && family.specs.any { it.id == state.modelId }) {
+                getString(R.string.family_downloading)
+            } else {
+                getString(
+                    R.string.family_count,
+                    family.specs.count { it in installedSpecs },
+                    family.specs.size,
+                )
+            }
+        }
+
         for ((spec, row) in rows) {
-            val installed = modelManager.isModelInstalled(spec)
+            val installed = spec in installedSpecs
             val partial = if (installed) 0L else modelManager.partialBytes(spec)
             val activeHere = busy && state.modelId == spec.id
             val inUse = installed && spec == selected
+            val failed = state.phase == Phase.ERROR && state.modelId == spec.id
 
-            row.info.text = if (partial > 0L && !activeHere) {
-                "Paused · ${ParakeetModelSpec.formatMb(partial)} of " +
-                    "${ParakeetModelSpec.formatMb(spec.archiveBytes)} downloaded"
-            } else {
-                "${spec.info} · ${ParakeetModelSpec.formatMb(spec.archiveBytes)}"
-            }
-
-            row.action.setText(
+            row.radio.setBackgroundResource(
                 when {
-                    activeHere -> R.string.action_cancel
-                    inUse -> R.string.action_in_use
-                    installed -> R.string.action_use
-                    partial > 0L -> R.string.action_resume
-                    else -> R.string.action_download
+                    inUse -> R.drawable.bg_radio_on
+                    installed -> R.drawable.bg_radio_off
+                    else -> R.drawable.bg_radio_none
                 },
             )
-            val filled = inUse && !activeHere
-            row.action.backgroundTintList =
-                color(if (filled) R.color.kb_accent_dark else R.color.app_tonal)
-            row.action.setTextColor(
-                color(if (filled) R.color.kb_on_accent else R.color.app_on_tonal),
+            row.radio.contentDescription = getString(
+                when {
+                    inUse -> R.string.state_in_use
+                    installed -> R.string.state_downloaded
+                    else -> R.string.state_not_downloaded
+                },
             )
+            row.root.isClickable = installed && !inUse && !busy
+            row.size.text = ParakeetModelSpec.formatMb(spec.archiveBytes)
+
+            row.info.setTextColor(color(if (failed) R.color.app_error else R.color.app_text_secondary))
+            row.info.text = when {
+                failed -> state.message
+                partial > 0L -> "Paused · ${ParakeetModelSpec.formatMb(partial)} of " +
+                    ParakeetModelSpec.formatMb(spec.archiveBytes)
+                else -> spec.info
+            }
+
+            row.action.visibility = if (installed && !activeHere) View.GONE else View.VISIBLE
+            row.action.setImageResource(if (activeHere) R.drawable.ic_close else R.drawable.ic_download)
+            row.action.contentDescription = when {
+                activeHere -> getString(R.string.cancel_download)
+                partial > 0L -> getString(R.string.resume_model, spec.statusName)
+                else -> getString(R.string.download_model, spec.statusName)
+            }
             row.action.isEnabled = !busy || activeHere
-            row.action.alpha = if (row.action.isEnabled || inUse) 1f else 0.4f
+            row.action.alpha = if (row.action.isEnabled) 1f else 0.4f
 
             row.delete.visibility =
-                if ((installed || partial > 0L) && !activeHere) View.VISIBLE else View.INVISIBLE
+                if ((installed || partial > 0L) && !activeHere) View.VISIBLE else View.GONE
             row.delete.isEnabled = !busy
             row.delete.alpha = if (busy) 0.4f else 1f
 
-            when {
-                activeHere -> {
-                    row.progress.visibility = View.VISIBLE
-                    row.note.visibility = View.VISIBLE
-                    row.note.setTextColor(color(R.color.app_text_secondary))
-                    showProgress(state, row.progress, row.note)
-                }
-                state.phase == Phase.ERROR && state.modelId == spec.id -> {
-                    row.progress.visibility = View.GONE
-                    row.note.visibility = View.VISIBLE
-                    row.note.setTextColor(color(R.color.app_error))
-                    row.note.text = state.message
-                }
-                else -> {
-                    row.progress.visibility = View.GONE
-                    row.note.visibility = View.GONE
-                }
-            }
+            row.progress.visibility = if (activeHere) View.VISIBLE else View.GONE
+            if (activeHere) showProgress(state, row.progress, row.info)
         }
     }
 
@@ -506,16 +631,18 @@ class MainActivity : AppCompatActivity() {
             (state.phase == Phase.DONE && state.message.startsWith("Imported"))
 
         progressImport.visibility = if (importing) View.VISIBLE else View.GONE
-        when {
-            importing -> showProgress(state, progressImport, tvImportStatus)
-            result -> tvImportStatus.text = state.message
-            else -> tvImportStatus.setText(R.string.import_hint)
+        tvImportStatus.visibility = if (importing || result) View.VISIBLE else View.GONE
+        if (importing) {
+            showProgress(state, progressImport, tvImportStatus)
+        } else if (result) {
+            tvImportStatus.text = state.message
         }
         tvImportStatus.setTextColor(
             color(if (failed) R.color.app_error else R.color.app_text_secondary),
         )
-        btnImportModel.setText(if (importing) R.string.action_cancel else R.string.btn_import)
-        btnImportModel.isEnabled = !state.isBusy || importing
+        tvImport.setText(if (importing) R.string.btn_cancel_import else R.string.btn_import)
+        rowImport.isEnabled = !state.isBusy || importing
+        rowImport.alpha = if (rowImport.isEnabled) 1f else 0.4f
     }
 
     private fun showProgress(state: DownloadState, bar: ProgressBar, text: TextView) {
@@ -695,6 +822,8 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val PREFS_NAME = "parakeet_prefs"
         private const val KEY_DIAG_DISMISSED = "diag_dismissed_ts"
+        private const val KEY_SETUP_DONE = "setup_done"
+        private const val STATE_EXPANDED = "expanded_families"
         private const val STATE_PENDING_DOWNLOAD = "pending_download"
 
         /** Ask for notification permission at most once per app process. */
