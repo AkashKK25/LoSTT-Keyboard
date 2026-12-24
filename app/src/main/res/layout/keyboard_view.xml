@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The root has no padding: key previews are positioned inside it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/kb_background"
+    android:layoutDirection="ltr">
+
+    <LinearLayout
+        android:id="@+id/keyboardContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="7dp"
+        android:paddingTop="8dp"
+        android:paddingRight="7dp"
+        android:paddingBottom="4dp">
+
+        <!-- Top status and page bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="1dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/statusDot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_status_dot"
+                android:backgroundTint="@color/status_off" />
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="13sp"
+                android:autoSizeMinTextSize="10sp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textColor="@color/kb_text_secondary" />
+
+            <ProgressBar
+                android:id="@+id/progressAudioLevel"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="56dp"
+                android:layout_height="6dp"
+                android:layout_marginEnd="4dp"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="@color/kb_accent"
+                android:visibility="gone" />
+
+            <com.parakeet.voicekeyboard.ime.KeyView
+                android:id="@+id/btnSettings"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Settings"
+                app:keyInsetX="2dp"
+                app:keyInsetY="2dp"
+                app:keyMuted="true"
+                app:keyIcon="@drawable/ic_settings"
+                app:keyIconSize="20dp" />
+
+            <com.parakeet.voicekeyboard.ime.KeyView
+                android:id="@+id/btnEmoji"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Emoji"
+                app:keyInsetX="2dp"
+                app:keyInsetY="2dp"
+                app:keyMuted="true"
+                app:keyIcon="@drawable/ic_emoji"
+                app:keyIconSize="20dp" />
+
+            <com.parakeet.voicekeyboard.ime.KeyView
+                android:id="@+id/btnSymbols"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Numbers and symbols"
+                app:keyInsetX="2dp"
+                app:keyInsetY="2dp"
+                app:keyMuted="true"
+                app:keyLabel="\?123"
+                app:keyTextSize="11dp" />
+
+            <com.parakeet.voicekeyboard.ime.KeyView
+                android:id="@+id/btnLetters"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Letter keyboard"
+                app:keyInsetX="2dp"
+                app:keyInsetY="2dp"
+                app:keyMuted="true"
+                app:keyIcon="@drawable/ic_keyboard"
+                app:keyIconSize="20dp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="3dp"
+            android:layout_marginBottom="8dp"
+            android:background="@color/kb_divider" />
+
+        <!-- Only one page is shown at a time. The voice page (first) sets the height of all. -->
+        <com.parakeet.voicekeyboard.ime.PagesLayout
+            android:id="@+id/pagesContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/voicePage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:orientation="horizontal">
+
+                        <com.parakeet.voicekeyboard.ime.KeyView
+                            android:id="@+id/btnComma"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:contentDescription="Comma"
+                            app:keyLabel=","
+                            app:keyTextSize="22sp"
+                            app:keyInsetX="3dp"
+                            app:keyInsetY="4dp" />
+
+                        <com.parakeet.voicekeyboard.ime.KeyView
+                            android:id="@+id/btnPeriod"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:contentDescription="Period"
+                            app:keyLabel="."
+                            app:keyTextSize="22sp"
+                            app:keyInsetX="3dp"
+                            app:keyInsetY="4dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:orientation="horizontal">
+
+                        <com.parakeet.voicekeyboard.ime.KeyView
+                            android:id="@+id/btnQuestion"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:contentDescription="Question mark"
+                            app:keyLabel="\?"
+                            app:keyTextSize="20sp"
+                            app:keyInsetX="3dp"
+                            app:keyInsetY="4dp" />
+
+                        <com.parakeet.voicekeyboard.ime.KeyView
+                            android:id="@+id/btnExclamation"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:contentDescription="Exclamation mark"
+                            app:keyLabel="!"
+                            app:keyTextSize="20sp"
+                            app:keyInsetX="3dp"
+                            app:keyInsetY="4dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="13dp"
+                    android:layout_marginEnd="13dp"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageButton
+                        android:id="@+id/btnMic"
+                        android:layout_width="84dp"
+                        android:layout_height="84dp"
+                        android:background="@drawable/bg_mic_idle"
+                        android:contentDescription="Dictate"
+                        android:padding="22dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_mic" />
+
+                    <TextView
+                        android:id="@+id/tvMicHint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/hint_tap_or_hold"
+                        android:textColor="@color/kb_text_secondary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:orientation="horizontal">
+
+                        <com.parakeet.voicekeyboard.ime.KeyView
+                            android:id="@+id/btnDash"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:contentDescription="Dash"
+                            app:keyLabel="-"
+                            app:keyTextSize="22sp"
+                            app:keyInsetX="3dp"
+                            app:keyInsetY="4dp" />
+
+                        <com.parakeet.voicekeyboard.ime.KeyView
+                            android:id="@+id/btnBackspace"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:contentDescription="Backspace"
+                            app:keyIcon="@drawable/ic_backspace"
+                            app:keyIconSize="22dp"
+                            app:keyInsetX="3dp"
+                            app:keyInsetY="4dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:orientation="horizontal">
+
+                        <com.parakeet.voicekeyboard.ime.KeyView
+                            android:id="@+id/btnColon"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:contentDescription="Colon"
+                            app:keyLabel=":"
+                            app:keyTextSize="20sp"
+                            app:keyInsetX="3dp"
+                            app:keyInsetY="4dp" />
+
+                        <com.parakeet.voicekeyboard.ime.KeyView
+                            android:id="@+id/btnEnter"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:contentDescription="Enter"
+                            app:keyIcon="@drawable/ic_enter"
+                            app:keyIconSize="22dp"
+                            app:keyInsetX="3dp"
+                            app:keyInsetY="4dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- The two quote keys are resized in code to match the comma key. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="2dp"
+                android:orientation="horizontal">
+
+                <com.parakeet.voicekeyboard.ime.KeyView
+                    android:id="@+id/btnApostrophe"
+                    android:layout_width="59dp"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Apostrophe"
+                    app:keyLabel="\'"
+                    app:keyTextSize="22sp"
+                    app:keyInsetX="3dp"
+                    app:keyInsetY="6dp" />
+
+                <com.parakeet.voicekeyboard.ime.KeyView
+                    android:id="@+id/btnSpace"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    app:keyLabel="@string/key_space"
+                    app:keyMuted="true"
+                    app:keyTextSize="13sp"
+                    app:keyInsetX="3dp"
+                    app:keyInsetY="6dp" />
+
+                <com.parakeet.voicekeyboard.ime.KeyView
+                    android:id="@+id/btnQuote"
+                    android:layout_width="59dp"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Quotation mark"
+                    app:keyLabel="\&quot;"
+                    app:keyTextSize="22sp"
+                    app:keyInsetX="3dp"
+                    app:keyInsetY="6dp" />
+            </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/symbolsPage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/qwertyPage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/emojiPage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+        </com.parakeet.voicekeyboard.ime.PagesLayout>
+    </LinearLayout>
+</FrameLayout>

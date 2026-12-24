@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Always dark, for the setup screen and the keyboard. -->
+    <style name="Theme.ParakeetVoiceKeyboard" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/app_link</item>
+        <item name="colorOnPrimary">@color/kb_background</item>
+        <item name="colorSecondary">@color/kb_accent</item>
+        <item name="colorSecondaryContainer">@color/app_tonal</item>
+        <item name="colorOnSecondaryContainer">@color/app_on_tonal</item>
+        <item name="colorSurface">@color/kb_surface</item>
+        <item name="colorOnSurface">@color/kb_text_primary</item>
+        <item name="android:colorBackground">@color/kb_background</item>
+        <item name="android:windowBackground">@color/kb_background</item>
+        <item name="android:statusBarColor">@color/kb_background</item>
+        <item name="android:navigationBarColor">@color/kb_background</item>
+    </style>
+</resources>

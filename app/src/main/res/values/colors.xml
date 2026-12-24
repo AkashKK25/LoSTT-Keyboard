@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kb_background">#0E1118</color>
+    <color name="kb_surface">#171F31</color>
+    <color name="kb_key_bg">#1C2740</color>
+    <color name="kb_key_pressed">#34476E</color>
+    <color name="kb_accent">#38BDF8</color>
+    <color name="kb_accent_dark">#1D4ED8</color>
+    <color name="kb_on_accent">#FFFFFF</color>
+    <color name="kb_recording">#EF4444</color>
+    <color name="kb_recording_glow">#44EF4444</color>
+    <color name="kb_text_primary">#F3F4F6</color>
+    <color name="kb_text_secondary">#93C5FD</color>
+    <color name="kb_divider">#24365C</color>
+    <color name="status_ready">#059669</color>
+    <color name="status_busy">#F59E0B</color>
+    <color name="status_off">#6B7280</color>
+    <color name="app_text_secondary">#93A4C3</color>
+    <color name="app_tonal">#24365C</color>
+    <color name="app_on_tonal">#BFDBFE</color>
+    <color name="app_link">#60A5FA</color>
+    <color name="app_step_todo">#64748B</color>
+    <color name="app_line">#24304A</color>
+    <color name="app_error">#FCA5A5</color>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="KeyView">
+        <attr name="keyLabel" format="string" />
+        <attr name="keyIcon" format="reference" />
+        <attr name="keyTextSize" format="dimension" />
+        <attr name="keyIconSize" format="dimension" />
+        <attr name="keyMuted" format="boolean" />
+        <!-- Unpainted (but still touchable) space around the key -->
+        <attr name="keyInsetX" format="dimension" />
+        <attr name="keyInsetY" format="dimension" />
+    </declare-styleable>
+</resources>
